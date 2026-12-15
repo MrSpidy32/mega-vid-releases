@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>mega-vid — Video Contact Sheet</title>
+  <meta name="description" content="Public grid catalogue of individual packaged MEGA videos on GitHub Releases." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0a0d'/%3E%3Crect x='5' y='5' width='22' height='22' fill='none' stroke='%23f0b429' stroke-width='2'/%3E%3Cpolygon points='13,11 22,16 13,21' fill='%23f2ede3'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #0b0a0d;
+      --ink-raised: #121016;
+      --paper: #f2ede3;
+      --paper-dim: #b4ad9f;
+      --paper-faint: #6d675c;
+      --line: #26232b;
+      --line-strong: #3a3540;
+      --amber: #f0b429;
+      --amber-hover: #ffc94d;
+      --amber-ink: #211703;
+      --serif: "Fraunces", "Iowan Old Style", Georgia, serif;
+      --sans: "Instrument Sans", "Helvetica Neue", Helvetica, sans-serif;
+      --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(1100px 520px at 88% -12%, rgba(240, 180, 41, 0.09), transparent 62%),
+        radial-gradient(900px 460px at -8% 108%, rgba(240, 180, 41, 0.045), transparent 58%),
+        var(--ink);
+      color: var(--paper);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      pointer-events: none;
+      opacity: 0.05;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    a { color: var(--amber); }
+    a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 3px;
+    }
+    .wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 26px clamp(18px, 4vw, 44px) 48px;
+    }
+
+    .mast { padding-top: 6px; }
+    .mast-kicker {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px 20px;
+      font: 600 0.68rem var(--sans);
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--paper-dim);
+    }
+    .mast-kicker .stamp { color: var(--amber); }
+    .mast-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 22px 40px;
+      margin: 26px 0 22px;
+    }
+    h1 {
+      margin: 0;
+      font: 500 clamp(2.7rem, 7.2vw, 5.4rem)/0.92 var(--serif);
+      letter-spacing: -0.022em;
+      font-optical-sizing: auto;
+    }
+    h1 em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--amber);
+    }
+    .searchbox {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: min(360px, 100%);
+      padding: 9px 2px;
+      border-bottom: 1px solid var(--line-strong);
+      transition: border-color 0.25s ease;
+    }
+    .searchbox:focus-within { border-color: var(--amber); }
+    .searchbox input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: 0;
+      color: var(--paper);
+      font: 500 1rem var(--sans);
+      padding: 2px 0;
+    }
+    .searchbox input::placeholder { color: var(--paper-faint); }
+    .searchbox input:focus-visible { outline: none; }
+    .searchbox kbd {
+      font: 500 0.68rem var(--mono);
+      color: var(--paper-dim);
+      border: 1px solid var(--line-strong);
+      border-radius: 3px;
+      padding: 2px 6px;
+    }
+    .mast-rule { border-top: 3px double var(--line-strong); }
+
+    .ledger {
+      display: grid;
+      grid-template-columns: max-content max-content max-content 1fr;
+      align-items: end;
+      gap: 14px clamp(28px, 5vw, 64px);
+      padding: 30px 0 26px;
+      border-bottom: 1px solid var(--line);
+    }
+    .ledger-cell .num {
+      display: block;
+      font: 400 clamp(1.95rem, 3.8vw, 2.9rem)/1 var(--serif);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+    }
+    .ledger-cell .num::first-letter { color: var(--paper); }
+    .ledger-cell .lbl {
+      display: block;
+      margin-top: 8px;
+      font: 600 0.64rem var(--sans);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--paper-faint);
+    }
+    .ledger-note {
+      margin: 0;
+      justify-self: end;
+      max-width: 340px;
+      text-align: right;
+      color: var(--paper-dim);
+      font-size: 0.82rem;
+      line-height: 1.55;
+    }
+    .ledger-note b { color: var(--paper); font-weight: 600; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 20px;
+      padding: 20px 0 24px;
+    }
+    .result-line {
+      margin: 0;
+      color: var(--paper-dim);
+      font-size: 0.8rem;
+      letter-spacing: 0.05em;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 16px;
+    }
+    .sortbox {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font: 600 0.64rem var(--sans);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--paper-faint);
+    }
+    .sortbox select {
+      appearance: none;
+      max-width: 240px;
+      background-color: transparent;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23b4ad9f'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      border: 1px solid var(--line-strong);
+      border-radius: 2px;
+      color: var(--paper);
+      font: 500 0.78rem var(--sans);
+      letter-spacing: 0.02em;
+      padding: 8px 30px 8px 11px;
+      cursor: pointer;
+    }
+    .sortbox select option { background: var(--ink-raised); color: var(--paper); }
+
+    .sheet {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 40px 26px;
+      min-height: 120px;
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      animation-delay: calc(var(--i, 0) * 34ms);
+    }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: none; }
+    }
+    .frame {
+      position: relative;
+      margin: 0;
+      aspect-ratio: 16 / 10;
+      border: 1px solid var(--line-strong);
+      background:
+        repeating-linear-gradient(135deg, #141219 0 12px, #100e14 12px 24px);
+      overflow: hidden;
+    }
+    .cover { display: grid; height: 100%; }
+    .cover.duo { grid-template-columns: 1.5fr 1fr; }
+    .cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.65s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+    .card:hover .cover img { transform: scale(1.04); }
+    .frame-meta {
+      position: absolute;
+      inset: auto 0 0 0;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 11px 8px;
+      font: 500 0.66rem var(--mono);
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--paper);
+      background: linear-gradient(transparent, rgba(11, 10, 13, 0.9));
+    }
+    .serial { color: var(--amber); }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font: 500 0.68rem var(--mono);
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--paper-faint);
+    }
+    .card-head .tag {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 60%;
+    }
+    .card-title {
+      margin: 0;
+      font: 500 1.15rem/1.26 var(--serif);
+      letter-spacing: -0.004em;
+      overflow-wrap: anywhere;
+    }
+    .card-folder {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--amber);
+      letter-spacing: 0.02em;
+      overflow-wrap: anywhere;
+    }
+    .card-facts { margin: 0; color: var(--paper-dim); font-size: 0.83rem; line-height: 1.45; }
+    .card-facts b { color: var(--paper); font-weight: 600; }
+    .source { margin: 0; font-size: 0.8rem; }
+    .source a {
+      color: var(--paper-dim);
+      text-decoration: none;
+      border-bottom: 1px solid var(--line-strong);
+      padding-bottom: 1px;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .source a:hover { color: var(--amber); border-color: var(--amber); }
+    .actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: auto; padding-top: 4px; }
+    .chip {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 7px;
+      padding: 7px 11px 6px;
+      border: 1px solid var(--line-strong);
+      border-radius: 2px;
+      color: var(--paper);
+      text-decoration: none;
+      font: 600 0.7rem var(--sans);
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      transition: border-color 0.2s, background 0.2s, color 0.2s;
+    }
+    .chip span {
+      font: 400 0.68rem var(--mono);
+      letter-spacing: 0;
+      text-transform: none;
+      color: var(--paper-dim);
+    }
+    .chip:hover { border-color: var(--amber); }
+    .chip--primary { background: var(--amber); border-color: var(--amber); color: var(--amber-ink); }
+    .chip--primary span { color: rgba(33, 23, 3, 0.72); }
+    .chip--primary:hover { background: var(--amber-hover); border-color: var(--amber-hover); }
+    .chip--ghost { color: var(--paper-faint); border-style: dashed; }
+    .mirrors {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px 15px;
+      font-size: 0.79rem;
+    }
+    .mirrors a {
+      color: var(--paper-dim);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .mirrors a:hover { color: var(--amber); border-bottom-color: var(--amber); }
+
+    .empty {
+      display: grid;
+      place-items: center;
+      gap: 10px;
+      padding: 90px 24px;
+      border: 1px dashed var(--line-strong);
+      text-align: center;
+      color: var(--paper-dim);
+    }
+    .empty-mark { margin: 0; font: 400 3.2rem var(--serif); color: var(--amber); line-height: 1; }
+    .empty p { margin: 0; font-size: 0.92rem; }
+    .empty button {
+      margin-top: 6px;
+      background: transparent;
+      color: var(--paper);
+      border: 1px solid var(--line-strong);
+      border-radius: 2px;
+      padding: 8px 14px;
+      font: 600 0.7rem var(--sans);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .empty button:hover { border-color: var(--amber); color: var(--amber); }
+    .colophon {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 20px;
+      margin-top: 64px;
+      padding: 18px 0 10px;
+      border-top: 3px double var(--line-strong);
+      font: 500 0.66rem var(--mono);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--paper-faint);
+    }
+    .colophon a { color: var(--paper-dim); text-decoration: none; }
+    .colophon a:hover { color: var(--amber); }
+    .sr-only {
+      position: absolute;
+      width: 1px; height: 1px;
+      padding: 0; margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 760px) {
+      .ledger { grid-template-columns: 1fr 1fr; }
+      .ledger-note { grid-column: 1 / -1; justify-self: start; text-align: left; max-width: none; }
+      .mast-row { align-items: flex-start; flex-direction: column; }
+      .searchbox { width: 100%; }
+      .sheet { grid-template-columns: 1fr; gap: 34px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .card { animation: none; }
+      .cover img, .chip, .source a, .mirrors a { transition: none; }
+      .card:hover .cover img { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="mast">
+      <div class="mast-kicker">
+        <span class="stamp">MEGA-VID · VIDEO ARCHIVE</span>
+        <span id="mast-updated">VIDEO INDEX</span>
+      </div>
+      <div class="mast-row">
+        <h1>The Video <em>Reel</em></h1>
+        <label class="searchbox">
+          <span class="sr-only">Search videos</span>
+          <input id="search" type="search" placeholder="Search video, folder, tag or codec…" autocomplete="off" spellcheck="false" />
+          <kbd aria-hidden="true">/</kbd>
+        </label>
+      </div>
+      <div class="mast-rule" role="presentation"></div>
+    </header>
+
+    <section class="ledger" aria-label="Archive totals">
+      <div class="ledger-cell"><span class="num" id="stat-videos">··</span><span class="lbl">Videos</span></div>
+      <div class="ledger-cell"><span class="num" id="stat-folders">··</span><span class="lbl">Folders</span></div>
+      <div class="ledger-cell"><span class="num" id="stat-size">··</span><span class="lbl">Total storage used</span></div>
+      <p class="ledger-note">Every card is an individual clip sourced from the tracked MEGA links and stored directly on <b>GitHub Releases</b> with random video-frame previews.</p>
+    </section>
+
+    <div class="toolbar">
+      <p class="result-line" id="stats" aria-live="polite">Loading video index…</p>
+      <div class="controls">
+        <label class="sortbox">Folder
+          <select id="folder-filter">
+            <option value="">All folders</option>
+          </select>
+        </label>
+        <label class="sortbox">Sort
+          <select id="sort">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="size">Largest size</option>
+            <option value="duration">Longest duration</option>
+            <option value="title">Title A–Z</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <main id="grid" class="sheet" aria-label="Videos"></main>
+
+    <div id="empty" class="empty" hidden>
+      <p class="empty-mark" aria-hidden="true">∅</p>
+      <p id="empty-text">No videos in the archive match that filter.</p>
+      <button id="clear" type="button">Reset filters</button>
+    </div>
+
+    <noscript>
+      <div class="empty"><p>This catalogue needs JavaScript. The same list is readable in <a href="https://github.com/MrSpidy32/mega-vid-releases#readme">README.md</a>.</p></div>
+    </noscript>
+
+    <footer class="colophon">
+      <span>mega-vid — individual video archive</span>
+      <span id="footer-count">Reading index…</span>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const grid = document.getElementById("grid");
+      const empty = document.getElementById("empty");
+      const emptyText = document.getElementById("empty-text");
+      const stats = document.getElementById("stats");
+      const search = document.getElementById("search");
+      const folderSel = document.getElementById("folder-filter");
+      const sortSel = document.getElementById("sort");
+      const clearBtn = document.getElementById("clear");
+      const statVideos = document.getElementById("stat-videos");
+      const statFolders = document.getElementById("stat-folders");
+      const statSize = document.getElementById("stat-size");
+      const mastUpdated = document.getElementById("mast-updated");
+      const footerCount = document.getElementById("footer-count");
+
+      let items = [];
+      let serials = new Map();
+
+      const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+
+      const UNITS = { B: 1, KB: 1024, MB: 1048576, GB: 1073741824, TB: 1099511627776 };
+      function parseSize(text) {
+        const m = /([0-9]+(?:\.[0-9]+)?)\s*(B|KB|MB|GB|TB)/i.exec(String(text || ""));
+        return m ? parseFloat(m[1]) * UNITS[m[2].toUpperCase()] : 0;
+      }
+      function formatBytes(bytes) {
+        if (!bytes) return "0 B";
+        const names = ["B", "KB", "MB", "GB", "TB"];
+        let value = bytes;
+        let idx = 0;
+        while (value >= 1024 && idx < names.length - 1) { value /= 1024; idx += 1; }
+        return `${value >= 100 || idx === 0 ? Math.round(value) : value.toFixed(1)} ${names[idx]}`;
+      }
+      function formatDate(iso) {
+        const date = new Date(iso);
+        if (Number.isNaN(date.getTime())) return "";
+        return date.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+      }
+      function num(value) { return Number(value || 0).toLocaleString("en-US"); }
+
+      function prepare(data) {
+        items = data.map((item) => {
+          const partBytes = (item.part_urls || []).reduce(
+            (sum, entry) => sum + Number(entry.size_bytes || parseSize(entry.size_human)),
+            0
+          );
+          return {
+            ...item,
+            _ts: Date.parse(item.created_at) || 0,
+            _bytes: Number(item.total_size_bytes || partBytes || 0),
+            _dur: Number(item.duration_seconds || 0),
+          };
+        });
+
+        const chrono = [...items].sort((a, b) => a._ts - b._ts);
+        serials = new Map(chrono.map((item, idx) => [item.video_id || item.filename, String(idx + 1).padStart(3, "0")]));
+
+        const folderNames = Array.from(new Set(items.map((item) => item.folder_title).filter(Boolean))).sort();
+        folderSel.innerHTML = '<option value="">All folders</option>' +
+          folderNames.map((name) => `<option value="${esc(name)}">${esc(name)}</option>`).join("");
+
+        const totalStorageBytes = items.reduce((sum, item) => sum + item._bytes, 0);
+        const newest = chrono.length ? chrono[chrono.length - 1].created_at : "";
+
+        statVideos.textContent = String(items.length).padStart(2, "0");
+        statFolders.textContent = String(folderNames.length).padStart(2, "0");
+        statSize.textContent = formatBytes(totalStorageBytes);
+        mastUpdated.textContent = newest ? `UPDATED ${formatDate(newest).toUpperCase()}` : "VIDEO INDEX";
+        footerCount.textContent = `${items.length} videos · ${formatBytes(totalStorageBytes)} total`;
+      }
+
+      function pickCardThumbs(rawThumbs) {
+        const list = Array.isArray(rawThumbs) ? rawThumbs.filter(Boolean) : [];
+        if (list.length <= 2) return list;
+        const margin = list.length >= 4 ? Math.max(1, Math.floor(list.length / 4)) : 0;
+        const middle = list.slice(margin, list.length - margin);
+        const pool = (middle.length >= 2 ? middle : list).slice();
+        for (let i = pool.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        return pool.slice(0, 2);
+      }
+
+      function card(item, index) {
+        const el = document.createElement("article");
+        el.className = "card";
+        el.style.setProperty("--i", String(Math.min(index, 12)));
+
+        const thumbs = pickCardThumbs(item.thumbnails);
+        const cover = thumbs.length
+          ? `<div class="cover${thumbs.length > 1 ? " duo" : ""}">${thumbs.map((src) =>
+              `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" onerror="this.remove()" />`
+            ).join("")}</div>`
+          : `<div class="cover" aria-hidden="true"></div>`;
+
+        const chips = [];
+        const parts = item.part_urls || [];
+        parts.forEach((entry, idx) => {
+          const label = parts.length > 1 ? `MP4 ${idx + 1}` : "MP4";
+          chips.push(
+            `<a class="chip chip--primary" href="${esc(entry.url)}" target="_blank" rel="noopener" title="${esc(entry.filename)}">${label}<span>${esc(entry.size_human)}</span></a>`
+          );
+        });
+        if (!chips.length) chips.push('<span class="chip chip--ghost">No file</span>');
+
+        const metaParts = [];
+        metaParts.push(`<b>${esc(item.total_size_human || formatBytes(item._bytes))}</b>`);
+        if (item.duration_human) metaParts.push(esc(item.duration_human));
+        if (item.resolution) metaParts.push(esc(item.resolution));
+        if (item.vcodec) metaParts.push(esc(item.vcodec));
+        if (parts.length > 1) metaParts.push(`${parts.length} parts`);
+
+        const frameBadge = [item.duration_human, item.resolution].filter(Boolean).join(" · ") || esc(item.total_size_human || "");
+        const serialKey = item.video_id || item.filename;
+
+        el.innerHTML = `
+          <figure class="frame">
+            ${cover}
+            <figcaption class="frame-meta">
+              <span class="serial">No. ${esc(serials.get(serialKey) || "—")}</span>
+              <span>${esc(frameBadge)}</span>
+            </figcaption>
+          </figure>
+          <div class="card-head">
+            <span>${esc(formatDate(item.created_at))}</span>
+            <span class="tag">${esc(item.release_tag)}</span>
+          </div>
+          <h2 class="card-title">${esc(item.title || item.filename)}</h2>
+          ${item.folder_title ? `<p class="card-folder">${esc(item.folder_title)}</p>` : ""}
+          <p class="card-facts">${metaParts.join(" · ")}</p>
+          ${item.source_url ? `<p class="source"><a href="${esc(item.source_url)}" target="_blank" rel="noopener">MEGA source ↗</a></p>` : ""}
+          <div class="actions">${chips.join("")}</div>
+          ${item.release_url ? `<div class="mirrors"><a href="${esc(item.release_url)}" target="_blank" rel="noopener">Release ↗</a></div>` : ""}
+        `;
+        return el;
+      }
+
+      function render() {
+        const query = search.value.trim().toLowerCase();
+        const folderFilter = folderSel.value;
+        const comparators = {
+          newest: (a, b) => b._ts - a._ts,
+          oldest: (a, b) => a._ts - b._ts,
+          size: (a, b) => b._bytes - a._bytes,
+          duration: (a, b) => b._dur - a._dur,
+          title: (a, b) => String(a.title || a.filename).localeCompare(String(b.title || b.filename)),
+        };
+        const compare = comparators[sortSel.value] || comparators.newest;
+
+        const visible = items
+          .filter((item) => {
+            if (folderFilter && item.folder_title !== folderFilter) return false;
+            if (!query) return true;
+            const hay = `${item.title || ""} ${item.filename || ""} ${item.folder_title || ""} ${item.release_tag || ""} ${item.vcodec || ""} ${item.resolution || ""} ${item.created_at || ""}`.toLowerCase();
+            return hay.includes(query);
+          })
+          .sort(compare);
+
+        const shownStorage = visible.reduce((sum, item) => sum + item._bytes, 0);
+        stats.textContent = (query || folderFilter)
+          ? `${visible.length} of ${items.length} videos matching filter (${formatBytes(shownStorage)})`
+          : `${visible.length} video${visible.length === 1 ? "" : "s"} indexed · ${formatBytes(shownStorage)} total`;
+
+        grid.replaceChildren(...visible.map(card));
+        const isEmpty = visible.length === 0;
+        empty.hidden = !isEmpty;
+        clearBtn.hidden = !(query || folderFilter);
+        if (isEmpty && !query && !folderFilter) emptyText.textContent = "No videos published yet.";
+        else if (isEmpty) emptyText.textContent = "No videos in the archive match that filter.";
+      }
+
+      search.addEventListener("input", render);
+      folderSel.addEventListener("change", render);
+      sortSel.addEventListener("change", render);
+      clearBtn.addEventListener("click", () => {
+        search.value = "";
+        folderSel.value = "";
+        render();
+        search.focus();
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "/" && document.activeElement !== search && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
+          event.preventDefault();
+          search.focus();
+        } else if (event.key === "Escape" && document.activeElement === search && search.value) {
+          search.value = "";
+          render();
+        }
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("q")) search.value = params.get("q");
+
+      fetch("data/videos.json", { cache: "no-store" })
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json();
+        })
+        .then((data) => {
+          prepare(Array.isArray(data) ? data : []);
+          render();
+        })
+        .catch(() => {
+          stats.textContent = "Unable to load data/videos.json.";
+          emptyText.textContent = "Could not fetch the video catalogue index.";
+          empty.hidden = false;
+          clearBtn.hidden = true;
+        });
+    })();
+  </script>
+</body>
+</html>
