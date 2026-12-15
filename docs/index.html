@@ -145,7 +145,7 @@
     .ledger-note {
       margin: 0;
       justify-self: end;
-      max-width: 340px;
+      max-width: 330px;
       text-align: right;
       color: var(--paper-dim);
       font-size: 0.82rem;
@@ -208,7 +208,7 @@
     .card {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 11px;
       animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
       animation-delay: calc(var(--i, 0) * 34ms);
     }
@@ -266,18 +266,11 @@
     }
     .card-title {
       margin: 0;
-      font: 500 1.15rem/1.26 var(--serif);
+      font: 500 1.19rem/1.26 var(--serif);
       letter-spacing: -0.004em;
       overflow-wrap: anywhere;
     }
-    .card-folder {
-      margin: 0;
-      font-size: 0.78rem;
-      color: var(--amber);
-      letter-spacing: 0.02em;
-      overflow-wrap: anywhere;
-    }
-    .card-facts { margin: 0; color: var(--paper-dim); font-size: 0.83rem; line-height: 1.45; }
+    .card-facts { margin: 0; color: var(--paper-dim); font-size: 0.84rem; line-height: 1.45; }
     .card-facts b { color: var(--paper); font-weight: 600; }
     .source { margin: 0; font-size: 0.8rem; }
     .source a {
@@ -396,14 +389,14 @@
   <div class="wrap">
     <header class="mast">
       <div class="mast-kicker">
-        <span class="stamp">MEGA-VID · VIDEO ARCHIVE</span>
-        <span id="mast-updated">VIDEO INDEX</span>
+        <span class="stamp">MEGA-VID · PUBLIC ARCHIVE</span>
+        <span id="mast-updated">CONTACT SHEET</span>
       </div>
       <div class="mast-row">
-        <h1>The Video <em>Reel</em></h1>
+        <h1>The Contact <em>Sheet</em></h1>
         <label class="searchbox">
           <span class="sr-only">Search videos</span>
-          <input id="search" type="search" placeholder="Search video, folder, tag or codec…" autocomplete="off" spellcheck="false" />
+          <input id="search" type="search" placeholder="Search title, folder, tag or codec…" autocomplete="off" spellcheck="false" />
           <kbd aria-hidden="true">/</kbd>
         </label>
       </div>
@@ -414,7 +407,7 @@
       <div class="ledger-cell"><span class="num" id="stat-videos">··</span><span class="lbl">Videos</span></div>
       <div class="ledger-cell"><span class="num" id="stat-folders">··</span><span class="lbl">Folders</span></div>
       <div class="ledger-cell"><span class="num" id="stat-size">··</span><span class="lbl">Total storage used</span></div>
-      <p class="ledger-note">Every card is an individual clip sourced from the tracked MEGA links and stored directly on <b>GitHub Releases</b> with random video-frame previews.</p>
+      <p class="ledger-note">Every frame comes from a public MEGA folder. Full videos live on <b>GitHub Releases</b> with random video-frame previews.</p>
     </section>
 
     <div class="toolbar">
@@ -576,6 +569,10 @@
         const frameBadge = [item.duration_human, item.resolution].filter(Boolean).join(" · ") || esc(item.total_size_human || "");
         const serialKey = item.video_id || item.filename;
 
+        const sourceBits = [];
+        if (item.source_url) sourceBits.push(`<a href="${esc(item.source_url)}" target="_blank" rel="noopener">MEGA source ↗</a>`);
+        if (item.folder_title) sourceBits.push(`<span>${esc(item.folder_title)}</span>`);
+
         el.innerHTML = `
           <figure class="frame">
             ${cover}
@@ -589,9 +586,8 @@
             <span class="tag">${esc(item.release_tag)}</span>
           </div>
           <h2 class="card-title">${esc(item.title || item.filename)}</h2>
-          ${item.folder_title ? `<p class="card-folder">${esc(item.folder_title)}</p>` : ""}
           <p class="card-facts">${metaParts.join(" · ")}</p>
-          ${item.source_url ? `<p class="source"><a href="${esc(item.source_url)}" target="_blank" rel="noopener">MEGA source ↗</a></p>` : ""}
+          ${sourceBits.length ? `<p class="source">${sourceBits.join(" · ")}</p>` : ""}
           <div class="actions">${chips.join("")}</div>
           ${item.release_url ? `<div class="mirrors"><a href="${esc(item.release_url)}" target="_blank" rel="noopener">Release ↗</a></div>` : ""}
         `;
